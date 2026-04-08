@@ -17,22 +17,23 @@
             </svg>
         </button>
 
-        <form method="POST" action="{{ route('kegiatan.store') }}">
+        <form method="POST" id="formKegiatan" action="{{ route('kegiatan.store') }}">
             @csrf
 
             <h2 class="text-lg font-semibold mb-4">Tambah Kegiatan</h2>
+            <input type="hidden" name="_method" id="methodField" value="POST">
 
             <!-- Nama -->
             <div class="mb-3">
                 <label class="text-sm">Nama Kegiatan</label>
-                <input type="text" name="nama_kegiatan" placeholder="Masukkan Nama Kegiatan"
+                <input type="text" id="inputNama" name="nama_kegiatan" placeholder="Masukkan Nama Kegiatan"
                     class="w-full border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary rounded-lg px-4 py-2 outline-none transition">
             </div>
 
             <!-- Tanggal -->
             <div class="mb-3">
                 <label class="text-sm">Tanggal</label>
-                <input type="date" name="tanggal_kegiatan"
+                <input type="date" id="inputTanggal" name="tanggal_kegiatan"
                     class="w-full border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary rounded-lg px-4 py-2 outline-none transition">
             </div>
 
@@ -41,7 +42,7 @@
                     Batal
                 </button>
 
-                <button class="px-3 py-2 bg-blue-600 text-white rounded-lg">
+                <button class="px-3 py-2 bg-primary text-white rounded-lg">
                     Simpan
                 </button>
             </div>
