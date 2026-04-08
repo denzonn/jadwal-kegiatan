@@ -44,49 +44,57 @@
                     </div>
 
                     @foreach ($items as $item)
-                        <div
-                            class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 active:scale-[0.98] transition">
+                        <div onclick="openDetail(this)" data-nama="{{ $item->nama_kegiatan }}"
+                            data-status="{{ $item->status }}" data-sambutan="{{ $item->sambutan->nama ?? '' }}"
+                            data-pengurus='@json($item->ikutKegiatan->map(fn($i) => $i->pengurus->nama))'
+                            class="bg-white p-4 rounded-2xl shadow-md border border-gray-100 active:scale-[0.98] transition cursor-pointer relative overflow-hidden">
 
-                            <!-- Judul -->
-                            <div class="flex justify-between items-start">
-                                <h3 class="font-semibold text-gray-800 leading-tight">
-                                    {{ $item->nama_kegiatan }}
-                                </h3>
-
-                                <!-- Status -->
-                                <span
-                                    class="text-xs px-2 py-1 rounded-full
-                        {{ $item->status == 'Selesai' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600' }}">
-                                    {{ $item->status ?? '-' }}
-                                </span>
+                            <!-- indicator -->
+                            <div
+                                class="absolute left-0 top-0 bottom-0 w-1
+            {{ $item->status == 'Selesai' ? 'bg-green-500' : 'bg-yellow-400' }}">
                             </div>
 
-                            <!-- Info -->
-                            <div class="mt-2 text-sm text-gray-500 flex items-center gap-2">
-                                <i class="fa-regular fa-clock"></i>
-                                <span>Kegiatan terjadwal</span>
+                            <div class="pl-2">
+
+                                <div class="flex justify-between">
+                                    <h3 class="font-semibold text-sm text-gray-800">
+                                        {{ $item->nama_kegiatan }}
+                                    </h3>
+
+                                    <span
+                                        class="text-[10px] px-2 py-1 rounded-full
+                    {{ $item->status == 'Selesai' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600' }}">
+                                        {{ $item->status }}
+                                    </span>
+                                </div>
+
+                                <!-- sambutan -->
+                                @if ($item->sambutan)
+                                    <div class="mt-2 text-xs text-blue-600 flex gap-1 items-center">
+                                        <i class="fa-solid fa-microphone"></i>
+                                        {{ $item->sambutan->nama }}
+                                    </div>
+                                @endif
+
+                                <!-- pengurus (ringkas) -->
+                                @if ($item->ikutKegiatan->count())
+                                    <div class="mt-2 flex flex-wrap gap-1">
+                                        @foreach ($item->ikutKegiatan->take(3) as $ikut)
+                                            <span class="text-[10px] bg-gray-100 px-2 py-1 rounded-full">
+                                                {{ $ikut->pengurus->nama }}
+                                            </span>
+                                        @endforeach
+
+                                        @if ($item->ikutKegiatan->count() > 3)
+                                            <span class="text-[10px] text-gray-400">
+                                                +{{ $item->ikutKegiatan->count() - 3 }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                @endif
+
                             </div>
-
-                            <!-- Action -->
-                            <div class="flex justify-end mt-3 gap-3 text-sm">
-                                <button type="button"
-                                    class="btn-selesai w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center"
-                                    data-id="{{ $item->id }}">
-                                    <i class="fa-solid fa-check"></i>
-                                </button>
-
-                                <form action="{{ route('kegiatan.destroy', $item->id) }}" method="POST"
-                                    class="form-delete">
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button type="button"
-                                        class="btn-delete w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center">
-                                        <i class="fa-solid fa-trash text-sm"></i>
-                                    </button>
-                                </form>
-                            </div>
-
                         </div>
                     @endforeach
                 </div>
@@ -105,20 +113,25 @@
 
         </div>
 
-        <div class="hidden md:block space-y-6">
+        <div class="hidden md:block space-y-8">
 
             @forelse ($kegiatan as $tanggal => $items)
 
                 <!-- WRAPPER -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
 
-                    <!-- HEADER TANGGAL -->
-                    <div class="flex items-center justify-between px-6 py-4 bg-primary  border-b">
-                        <h2 class="font-semibold text-white">
-                            {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('d F Y') }}
-                        </h2>
+                    <!-- HEADER -->
+                    <div class="flex items-center justify-between px-6 py-5 bg-gradient-to-r from-primary to-primary/80">
+                        <div>
+                            <h2 class="font-semibold text-white text-lg">
+                                {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('d F Y') }}
+                            </h2>
+                            <p class="text-xs text-white/80 mt-1">
+                                Jadwal kegiatan
+                            </p>
+                        </div>
 
-                        <span class="text-xs text-gray-100">
+                        <span class="text-xs bg-white/20 text-white px-3 py-1 rounded-full backdrop-blur">
                             {{ count($items) }} kegiatan
                         </span>
                     </div>
@@ -127,48 +140,47 @@
                     <div class="divide-y">
 
                         @foreach ($items as $item)
-                            <div class="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition">
+                            <div onclick="openDetail(this)" data-nama="{{ $item->nama_kegiatan }}"
+                                data-status="{{ $item->status }}" data-sambutan="{{ $item->sambutan->nama ?? '' }}"
+                                data-pengurus='@json($item->ikutKegiatan->map(fn($i) => $i->pengurus->nama))'
+                                class="group flex items-center justify-between px-6 py-5 hover:bg-gray-50 transition cursor-pointer">
 
-                                <!-- LEFT -->
-                                <div>
-                                    <h3 class="font-medium text-gray-800">
+                                <div class="flex-1">
+
+                                    <h3 class="font-semibold text-gray-800 group-hover:text-primary">
                                         {{ $item->nama_kegiatan }}
                                     </h3>
 
-                                    <div class="mt-1">
-                                        <span
-                                            class="text-xs px-2 py-1 rounded-full
-                                    {{ $item->status == 'Selesai' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600' }}">
-                                            {{ $item->status }}
-                                        </span>
-                                    </div>
-                                </div>
+                                    @if ($item->sambutan)
+                                        <div class="mt-2 text-xs text-blue-600 flex gap-1 items-center">
+                                            <i class="fa-solid fa-microphone"></i>
+                                            {{ $item->sambutan->nama }}
+                                        </div>
+                                    @endif
 
-                                <!-- RIGHT ACTION -->
-                                <div class="flex items-center gap-2">
+                                    @if ($item->ikutKegiatan->count())
+                                        <div class="mt-2 flex flex-wrap gap-1">
+                                            @foreach ($item->ikutKegiatan->take(3) as $ikut)
+                                                <span class="text-xs bg-gray-100 px-2 py-1 rounded-full">
+                                                    {{ $ikut->pengurus->nama }}
+                                                </span>
+                                            @endforeach
 
-                                    <!-- SELESAI -->
-                                    <button type="button"
-                                        class="btn-selesai px-3 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm flex items-center gap-1 transition"
-                                        data-id="{{ $item->id }}">
-                                        <i class="fa-solid fa-check text-xs"></i>
-                                        Selesai
-                                    </button>
-
-                                    <!-- DELETE -->
-                                    <form action="{{ route('kegiatan.destroy', $item->id) }}" method="POST"
-                                        class="form-delete">
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="button"
-                                            class="btn-delete px-3 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white text-sm flex items-center gap-1 transition">
-                                            <i class="fa-solid fa-trash text-xs"></i>
-                                            Hapus
-                                        </button>
-                                    </form>
+                                            @if ($item->ikutKegiatan->count() > 3)
+                                                <span class="text-xs text-gray-400">
+                                                    +{{ $item->ikutKegiatan->count() - 3 }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    @endif
 
                                 </div>
+
+                                <span
+                                    class="text-xs px-3 py-1 rounded-full
+            {{ $item->status == 'Selesai' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600' }}">
+                                    {{ $item->status }}
+                                </span>
                             </div>
                         @endforeach
 
@@ -178,9 +190,9 @@
 
             @empty
                 <!-- EMPTY -->
-                <div class="flex flex-col items-center justify-center text-center mt-20">
-                    <div class="text-6xl mb-4">📭</div>
-                    <h2 class="text-gray-700 font-semibold text-xl">
+                <div class="flex flex-col items-center justify-center text-center mt-24">
+                    <div class="text-7xl mb-4">📭</div>
+                    <h2 class="text-gray-700 font-semibold text-2xl">
                         Belum ada kegiatan
                     </h2>
                     <p class="text-gray-500 mt-2">
@@ -194,6 +206,7 @@
 
     @include('modals.kegiatan')
     @include('modals.input-pengurus')
+    @include('modals.detail-mengikuti')
 @endsection
 
 @push('addon-script')
@@ -244,5 +257,49 @@
 
             showModal("#modalInputPengurus");
         });
+
+        function openDetail(el) {
+            const nama = el.dataset.nama;
+            const status = el.dataset.status;
+            const sambutan = el.dataset.sambutan;
+            const pengurus = JSON.parse(el.dataset.pengurus || "[]");
+
+            $("#detailNama").text(nama);
+
+            // status
+            let statusEl = $("#detailStatus");
+            statusEl.text(status);
+
+            if (status === "Selesai") {
+                statusEl.attr("class", "inline-block mt-2 text-xs px-3 py-1 rounded-full bg-green-100 text-green-600");
+            } else {
+                statusEl.attr("class", "inline-block mt-2 text-xs px-3 py-1 rounded-full bg-yellow-100 text-yellow-600");
+            }
+
+            // sambutan
+            if (sambutan) {
+                $("#wrapSambutan").removeClass("hidden");
+                $("#detailSambutan").html(`<i class="fa-solid fa-microphone"></i> ${sambutan}`);
+            } else {
+                $("#wrapSambutan").addClass("hidden");
+            }
+
+            // pengurus
+            let html = "";
+            pengurus.forEach(n => {
+                html += `
+            <div class="flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-full text-sm">
+                <div class="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-xs font-semibold">
+                    ${n.charAt(0).toUpperCase()}
+                </div>
+                ${n}
+            </div>
+        `;
+            });
+
+            $("#detailPengurus").html(html);
+
+            showModal("#modalDetail");
+        }
     </script>
 @endpush

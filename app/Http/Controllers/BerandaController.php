@@ -11,10 +11,14 @@ class BerandaController extends Controller
 {
     public function index()
     {
-        $kegiatan = JadwalKegiatan::orderBy('tanggal_kegiatan')
-            ->where('status', 'Belum')
+        $kegiatan = JadwalKegiatan::with([
+            'sambutan',
+            'ikutKegiatan.pengurus'
+        ])
+            ->orderBy('tanggal_kegiatan')
             ->get()
             ->groupBy('tanggal_kegiatan');
+
         $pengurus = Pengurus::all();
 
         return view('pages.beranda', compact('kegiatan', 'pengurus'));
